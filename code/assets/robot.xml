@@ -1,0 +1,88 @@
+<!--
+  双轮足机器人（论文构型等效模型）
+  来源：夏浩《双足轮腿机器人高动态跳跃越障控制研究》2.4/2.6 节
+  尺寸：大腿=小腿=200mm，轮距=440mm，轮半径=70mm（论文未给出，取工程估计）
+  质量：机体 5.094kg（4.668 + 2×0.213 电机串联件）、大腿 1.183kg、小腿 0.302kg、轮组 1.293kg，合计 10.65kg
+  说明：本文件是"默认教学模型"。把你的 URDF 放进本目录后，脚本可用 model 指定，无需改代码。
+-->
+<mujoco model="wheel_leg_robot">
+  <compiler angle="radian" autolimits="true"/>
+
+  <option timestep="0.002" integrator="implicitfast" solver="Newton" iterations="40"
+          gravity="0 0 -9.81"/>
+
+  <default>
+    <joint type="hinge" axis="0 1 0" damping="0.2" armature="0.01" frictionloss="0.02" limited="true"/>
+    <geom contype="1" conaffinity="1" condim="4" friction="1.2 0.02 0.002"
+          solref="0.005 1" rgba="0.62 0.66 0.72 1"/>
+    <motor ctrlrange="-20 20"/>
+  </default>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.24 0.26 0.29" rgb2="0.30 0.32 0.35"
+             width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.05"/>
+  </asset>
+
+  <worldbody>
+    <light name="sun" pos="0 0 3" dir="0 0 -1"
+       directional="true" castshadow="true"
+       diffuse="1.0 1.0 1.0"
+       ambient="0.30 0.30 0.30"
+       specular="0.10 0.10 0.10"/>
+    <geom name="floor" type="plane" size="6 6 0.05" material="grid"
+          friction="1.2 0.02 0.002" condim="4"/>
+
+    <!-- 机体：浮动基，原点在髋关节连线上方 60mm 处 -->
+    <body name="trunk" pos="0 0 0.53">
+      <freejoint name="root"/>
+      <geom name="trunk_geom" type="box" size="0.15 0.22 0.06" mass="5.094"
+            rgba="0.20 0.36 0.56 1"/>
+
+      <!-- ===== 左腿（y > 0） ===== -->
+      <body name="hip_L" pos="0 0.22 -0.06">
+        <joint name="hip_L" range="-1.2 1.2"/>
+        <geom name="thigh_L" type="capsule" fromto="0 0 0 0 0 -0.2" size="0.030" mass="1.183"
+              rgba="0.80 0.80 0.86 1"/>
+        <body name="knee_L" pos="0 0 -0.2">
+          <joint name="knee_L" range="0.05 2.60"/>
+          <geom name="shin_L" type="capsule" fromto="0 0 0 0 0 -0.2" size="0.025" mass="0.302"
+                rgba="0.72 0.72 0.78 1"/>
+          <body name="wheel_L" pos="0 0 -0.2">
+            <joint name="wheel_L" damping="0.02" armature="0.02" frictionloss="0.0" limited="false"/>
+            <geom name="wheel_L_geom" type="cylinder" size="0.07 0.022" euler="1.5708 0 0"
+                  mass="1.293" rgba="0.14 0.14 0.16 1"
+                  friction="1.4 0.02 0.002" solref="0.004 1"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ===== 右腿（y < 0） ===== -->
+      <body name="hip_R" pos="0 -0.22 -0.06">
+        <joint name="hip_R" range="-1.2 1.2"/>
+        <geom name="thigh_R" type="capsule" fromto="0 0 0 0 0 -0.2" size="0.030" mass="1.183"
+              rgba="0.80 0.80 0.86 1"/>
+        <body name="knee_R" pos="0 0 -0.2">
+          <joint name="knee_R" range="0.05 2.60"/>
+          <geom name="shin_R" type="capsule" fromto="0 0 0 0 0 -0.2" size="0.025" mass="0.302"
+                rgba="0.72 0.72 0.78 1"/>
+          <body name="wheel_R" pos="0 0 -0.2">
+            <joint name="wheel_R" damping="0.02" armature="0.02" frictionloss="0.0" limited="false"/>
+            <geom name="wheel_R_geom" type="cylinder" size="0.07 0.022" euler="1.5708 0 0"
+                  mass="1.293" rgba="0.14 0.14 0.16 1"
+                  friction="1.4 0.02 0.002" solref="0.004 1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="tau_hip_L"   joint="hip_L"   ctrlrange="-25 25"/>
+    <motor name="tau_knee_L"  joint="knee_L"  ctrlrange="-6 6"/>
+    <motor name="tau_wheel_L" joint="wheel_L" ctrlrange="-20 20"/>
+    <motor name="tau_hip_R"   joint="hip_R"   ctrlrange="-25 25"/>
+    <motor name="tau_knee_R"  joint="knee_R"  ctrlrange="-6 6"/>
+    <motor name="tau_wheel_R" joint="wheel_R" ctrlrange="-20 20"/>
+  </actuator>
+</mujoco>

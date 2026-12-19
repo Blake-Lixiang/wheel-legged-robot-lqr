@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mplconfig/
+
+# 本地依赖（glfw 等，不入库）
+code/.deps/
+
+# 运行生成物（日志、元数据、Q/R 批量结果）
+code/lqr_balance_log.csv
+code/lqr_balance_meta.json
+code/qr_runs/
+
+# 大体积本地资料
+文献/
+录屏/
+讲义/
+验收/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
