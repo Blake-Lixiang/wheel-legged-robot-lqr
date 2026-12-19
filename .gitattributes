@@ -1,0 +1,6 @@
+* text=auto
+*.png binary
+*.json text
+*.md text
+*.py text
+*.xml text
